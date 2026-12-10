@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مكتبة جرير - الأجهزة الذكية</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: Tahoma, Arial, sans-serif; }
+    body { background: #f3f4f6; color: #111827; padding-bottom: 40px; }
+    header {
+      background: #e31b23; color: #fff; padding: 14px 16px;
+      display: flex; justify-content: space-between; align-items: center;
+      position: sticky; top: 0; z-index: 50;
+    }
+    header h1 { font-size: 1.25rem; }
+    .cart-btn {
+      background: #fff; color: #e31b23; border: none;
+      padding: 7px 13px; border-radius: 20px; font-weight: bold; cursor: pointer;
+    }
+    .wrap { max-width: 1000px; margin: 16px auto; padding: 0 12px; }
+    .title {
+      font-size: 1.1rem; font-weight: bold; margin-bottom: 12px;
+      padding-right: 10px; border-right: 4px solid #e31b23;
+    }
+    .phones-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 12px; margin-bottom: 20px;
+    }
+    .phone-card {
+      background: #fff; border: 1px solid #e5e7eb; border-radius: 12px;
+      padding: 12px; text-align: center;
+    }
+    .phone-img {
+      height: 140px; background: #f9fafb; border-radius: 8px;
+      display: flex; align-items: center; justify-content: center; margin-bottom: 8px;
+    }
+    .phone-name { font-weight: bold; font-size: 1rem; margin-bottom: 4px; }
+    .phone-color { font-size: 0.85rem; color: #4b5563; margin-bottom: 6px; }
+    .colors-row { display: flex; justify-content: center; gap: 6px; margin-bottom: 8px; }
+    .c-dot {
+      width: 20px; height: 20px; border-radius: 50%;
+      border: 2px solid #d1d5db; cursor: pointer;
+    }
+    .c-dot.sel { border-color: #111827; transform: scale(1.15); }
+    .phone-price { color: #e31b23; font-weight: bold; font-size: 1.15rem; margin-bottom: 8px; }
+    .add-btn {
+      width: 100%; background: #e31b23; color: #fff; border: none;
+      padding: 9px; border-radius: 8px; font-weight: bold; cursor: pointer;
+    }
+    .box {
+      background: #fff; border: 1px solid #e5e7eb; border-radius: 12px;
+      padding: 16px; margin-bottom: 18px;
+    }
+    .cart-item {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 8px 0; border-bottom: 1px solid #e5e7eb; gap: 8px;
+    }
+    .qty-btns { display: flex; align-items: center; gap: 6px; }
+    .qty-btns button {
+      width: 28px; height: 28px; border: 1px solid #cbd5e1;
+      background: #f8fafc; font-weight: bold; border-radius: 6px; cursor: pointer;
+    }
+    .total-box {
+      display: flex; justify-content: space-between; font-weight: bold;
+      font-size: 1.1rem; margin-top: 12px; padding-top: 10px;
+      border-top: 2px dashed #e5e7eb;
+    }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+    .inp { display: flex; flex-direction: column; gap: 4px; }
+    .inp label { font-size: 0.88rem; font-weight: bold; }
+    .inp input, .inp select {
+      padding: 10px; border: 1px solid #cbd5e1; border-radius: 8px;
+      font-size: 0.95rem; background: #fff;
+    }
+    .terms-box {
+      background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px;
+      padding: 10px; margin-top: 14px; font-size: 0.85rem;
+    }
+    .terms-check {
+      display: flex; align-items: center; gap: 8px;
+      margin-top: 8px; font-weight: bold; cursor: pointer;
+    }
+    .terms-check input { width: 18px; height: 18px; accent-color: #16a34a; }
+    .green-btn {
+      width: 100%; background: #16a34a; color: #fff; border: none;
+      padding: 14px; border-radius: 10px; font-size: 1.05rem;
+      font-weight: bold; cursor: pointer; margin-top: 14px;
+    }
+    .hide { display: none; }
+    .pay-opt {
+      border: 2px solid #e5e7eb; border-radius: 10px;
+      padding: 12px; margin-bottom: 10px; cursor: pointer;
+    }
+    .pay-opt.active { border-color: #16a34a; background: #f0fdf4; }
+    .visa-area { margin-top: 10px; padding-top: 10px; border-top: 1px solid #bbf7d0; }
+    .back-btn {
+      background: #e5e7eb; color: #111827; border: none;
+      padding: 8px 14px; border-radius: 8px; font-weight: bold;
+      margin-bottom: 12px; cursor: pointer;
+    }
+    .err {
+      background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca;
+      padding: 9px; border-radius: 8px; margin-top: 10px;
+      font-weight: bold; display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>مكتبة جرير</h1>
+    <button class="cart-btn" onclick="toCart()">السلة (<span id="cCount">0</span>)</button>
+  </header>
+
+  <div class="wrap">
+    <div id="pageStore">
+      <div class="title">الهواتف الذكية</div>
+      <div class="phones-grid" id="phonesList"></div>
+
+      <div class="box" id="cartBox">
+        <div class="title">السلة وعدد الأجهزة</div>
+        <div id="cartItems">السلة فارغة حالياً.</div>
+        <div class="total-box">
+          <span>المجموع:</span>
+          <span style="color:#e31b23;"><span id="cTotal">0</span> دولار</span>
+        </div>
+      </div>
+
+      <div class="box">
+        <div class="title">بيانات العميل والدولة والمحافظة</div>
+        <div class="grid-2">
+          <div class="inp">
+            <label>الاسم الكامل</label>
+            <input type="text" id="fName" placeholder="أدخل اسمك الكامل" />
+          </div>
+          <div class="inp">
+            <label>رقم الهاتف</label>
+            <input type="tel" id="fPhone" placeholder="مثال: 009665XXXXXXXX" />
+          </div>
+          <div class="inp">
+            <label>الدولة</label>
+            <select id="fCountry" onchange="fillGovs()">
+              <option value="">-- اختر الدولة --</option>
+            </select>
+          </div>
+          <div class="inp">
+            <label>المحافظة</label>
+            <select id="fGov">
+              <option value="">-- اختر المحافظة --</option>
+            </select>
+          </div>
+          <div class="inp" style="grid-column: 1 / -1;">
+            <label>العنوان التفصيلي</label>
+            <input type="text" id="fAddr" placeholder="المدينة / الحي / الشارع" />
+          </div>
+        </div>
+
+        <div class="terms-box">
+          <div>أوافق على الشروط القانونية الخاصة بالطلب والتوصيل من متجر مكتبة جرير.</div>
+          <label class="terms-check">
+            <input type="checkbox" id="fAgree" />
+            <span>الموافقة على الشروط القانونية</span>
+          </label>
+        </div>
+
+        <div class="err" id="errStore"></div>
+        <button class="green-btn" onclick="openPay()">الموافقة والمتابعة</button>
+      </div>
+    </div>
+
+    <div id="pagePay" class="hide">
+      <button class="back-btn" onclick="backStore()">رجوع</button>
+
+      <div class="box">
+        <div class="title">ملخص الطلب</div>
+        <div id="sumBox"></div>
+      </div>
+
+      <div class="box">
+        <div class="title">طريقة الدفع</div>
+
+        <div class="pay-opt active" id="boxCod" onclick="choosePay('cod')">
+          <label style="font-weight:bold; cursor:pointer;">
+            <input type="radio" name="payType" id="rCod" checked /> الدفع عند الاستلام
+          </label>
+        </div>
+
+        <div class="pay-opt" id="boxVisa" onclick="choosePay('visa')">
+          <label style="font-weight:bold; cursor:pointer;">
+            <input type="radio" name="payType" id="rVisa" /> بطاقة فيزا كارد
+          </label>
+          <div class="visa-area hide" id="visaBox" onclick="event.stopPropagation()">
+            <div class="grid-2">
+              <div class="inp" style="grid-column: 1 / -1;">
+                <label>الاسم على البطاقة</label>
+                <input type="text" id="vHolder" placeholder="الاسم على البطاقة" />
+              </div>
+              <div class="inp" style="grid-column: 1 / -1;">
+                <label>رقم بطاقة الفيزا كارد</label>
+                <input type="text" id="vCard" maxlength="19" placeholder="XXXX XXXX XXXX XXXX" inputmode="numeric" />
+              </div>
+              <div class="inp">
+                <label>تاريخ الانتهاء</label>
+                <input type="text" id="vDate" maxlength="5" placeholder="MM/YY" />
+              </div>
+              <div class="inp">
+                <label>رمز CVV</label>
+                <input type="password" id="vCode" maxlength="4" placeholder="123" inputmode="numeric" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="err" id="errPay"></div>
+        <button class="green-btn" onclick="goWhatsApp()">تأكيد</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    var WA_NUM = "966592528339";
+
+    var COLORS = [
+      { n: "رمادي", c: "#8e8d8a", s: "#52525b" },
+      { n: "برتقالي", c: "#ff6b1a", s: "#c2410c" },
+      { n: "أزرق", c: "#2b4c7e", s: "#1e3a5f" },
+      { n: "أسود", c: "#27272a", s: "#09090b" },
+      { n: "ذهبي", c: "#d4af37", s: "#a16207" }
+    ];
+
+    var PHONES = [
+      { id: 1, name: "ايفون 12 برو ماكس", price: 250, cIdx: 2, cams: 3 },
+      { id: 2, name: "ايفون 13 برو ماكس", price: 290, cIdx: 2, cams: 3 },
+      { id: 3, name: "ايفون 14 برو ماكس", price: 350, cIdx: 3, cams: 3 },
+      { id: 4, name: "ايفون 15 برو ماكس", price: 420, cIdx: 0, cams: 3 },
+      { id: 5, name: "ايفون 16 برو ماكس", price: 520, cIdx: 4, cams: 3 },
+      { id: 6, name: "ايفون 17", price: 650, cIdx: 1, cams: 2 },
+      { id: 7, name: "ايفون 18", price: 850, cIdx: 1, cams: 2 }
+    ];
+
+    var PLACES = {
+      "المملكة العربية السعودية": ["الرياض","مكة المكرمة","المدينة المنورة","القصيم","المنطقة الشرقية","عسير","تبوك","حائل","الحدود الشمالية","جازان","نجران","الباحة","الجوف"],
+      "الإمارات العربية المتحدة": ["أبوظبي","دبي","الشارقة","عجمان","أم القيوين","رأس الخيمة","الفجيرة"],
+      "دولة الكويت": ["العاصمة","حولي","الفروانية","الأحمدي","الجهراء","مبارك الكبير"],
+      "سلطنة عُمان": ["مسقط","ظفار","مسندم","البريمي","الداخلية","شمال الباطنة","جنوب الباطنة","جنوب الشرقية","شمال الشرقية","الظاهرة","الوسطى"],
+      "دولة قطر": ["الدوحة","الريان","الوكرة","أم صلال","الخور","الشمال","الظعاين","الشحانية"],
+      "مملكة البحرين": ["العاصمة","المحرق","الشمالية","الجنوبية"],
+      "جمهورية العراق": ["بغداد","البصرة","نينوى","أربيل","النجف","كربلاء","السليمانية","دهوك","كركوك","الأنبار","ديالى","بابل","واسط","ذي قار","ميسان","المثنى","القادسية","صلاح الدين"],
+      "الجمهورية العربية السورية": ["دمشق","ريف دمشق","حلب","حمص","حماة","اللاذقية","طرطوس","إدلب","درعا","السويداء","القنيطرة","دير الزور","الرقة","الحسكة"],
+      "المملكة الأردنية الهاشمية": ["عمّان","إربد","الزرقاء","البلقاء","المفرق","جرش","عجلون","مأدبا","الكرك","الطفيلة","معان","العقبة"],
+      "دولة فلسطين": ["القدس","رام الله والبيرة","نابلس","الخليل","جنين","طولكرم","قلقيلية","طوباس","سلفيت","أريحا","بيت لحم","غزة","شمال غزة","دير البلح","خان يونس","رفح"],
+      "جمهورية مصر العربية": ["القاهرة","الجيزة","الإسكندرية","الدقهلية","الشرقية","المنوفية","القليوبية","البحيرة","الغربية","كفر الشيخ","دمياط","بورسعيد","الإسماعيلية","السويس","الفيوم","بني سويف","المنيا","أسيوط","سوهاج","قنا","الأقصر","أسوان","البحر الأحمر","الوادي الجديد","مطروح","شمال سيناء","جنوب سيناء"]
+    };
+
+    var cart = [];
+    var payType = "cod";
+
+    function phoneSvg(col, str, cams) {
+      var extra = (cams === 3)
+        ? '<circle cx="48" cy="31" r="6" fill="#111827"/><circle cx="48" cy="31" r="2.5" fill="#2563eb"/>'
+        : '<circle cx="48" cy="31" r="2.5" fill="#fef08a"/>';
+      return '<svg width="80" height="126" viewBox="0 0 90 150">' +
+        '<rect x="12" y="5" width="66" height="140" rx="14" fill="' + col + '" stroke="' + str + '" stroke-width="3"/>' +
+        '<rect x="19" y="13" width="38" height="38" rx="9" fill="' + str + '" opacity="0.8"/>' +
+        '<circle cx="30" cy="23" r="6" fill="#111827"/><circle cx="30" cy="23" r="2.5" fill="#2563eb"/>' +
+        '<circle cx="30" cy="40" r="6" fill="#111827"/><circle cx="30" cy="40" r="2.5" fill="#2563eb"/>' +
+        extra +
+        '<circle cx="45" cy="80" r="7" fill="rgba(255,255,255,0.28)"/>' +
+        '</svg>';
+    }
+
+    function drawPhones() {
+      var box = document.getElementById("phonesList");
+      var html = "";
+      for (var i = 0; i < PHONES.length; i++) {
+        var p = PHONES[i];
+        var cObj = COLORS[p.cIdx];
+        var dots = "";
+        for (var j = 0; j < COLORS.length; j++) {
+          var cls = (j === p.cIdx) ? "c-dot sel" : "c-dot";
+          dots += '<button type="button" class="' + cls + '" style="background:' + COLORS[j].c + ';" onclick="pickColor(' + p.id + ',' + j + ')"></button>';
+        }
+        html += '<div class="phone-card">' +
+          '<div class="phone-img">' + phoneSvg(cObj.c, cObj.s, p.cams) + '</div>' +
+          '<div class="phone-name">' + p.name + '</div>' +
+          '<div class="phone-color">اللون: ' + cObj.n + '</div>' +
+          '<div class="colors-row">' + dots + '</div>' +
+          '<div class="phone-price">' + p.price + ' دولار</div>' +
+          '<button type="button" class="add-btn" onclick="addPhone(' + p.id + ')">إضافة إلى السلة</button>' +
+          '</div>';
+      }
+      box.innerHTML = html;
+    }
+
+    function pickColor(id, idx) {
+      for (var i = 0; i < PHONES.length; i++) {
+        if (PHONES[i].id === id) PHONES[i].cIdx = idx;
+      }
+      drawPhones();
+    }
+
+    function fillCountries() {
+      var sel = document.getElementById("fCountry");
+      for (var k in PLACES) {
+        var opt = document.createElement("option");
+        opt.value = k;
+        opt.textContent = k;
+        sel.appendChild(opt);
+      }
+    }
+
+    function fillGovs() {
+      var c = document.getElementById("fCountry").value;
+      var g = document.getElementById("fGov");
+      g.innerHTML = '<option value="">-- اختر المحافظة --</option>';
+      if (!c || !PLACES[c]) return;
+      for (var i = 0; i < PLACES[c].length; i++) {
+        var opt = document.createElement("option");
+        opt.value = PLACES[c][i];
+        opt.textContent = PLACES[c][i];
+        g.appendChild(opt);
+      }
+    }
+
+    function addPhone(id) {
+      var p = null;
+      for (var i = 0; i < PHONES.length; i++) {
+        if (PHONES[i].id === id) p = PHONES[i];
+      }
+      if (!p) return;
+      var colName = COLORS[p.cIdx].n;
+      var key = id + "_" + colName;
+      for (var j = 0; j < cart.length; j++) {
+        if (cart[j].key === key) {
+          cart[j].qty++;
+          drawCart();
+          return;
+        }
+      }
+      cart.push({ key: key, name: p.name, color: colName, price: p.price, qty: 1 });
+      drawCart();
+    }
+
+    function chgQty(key, d) {
+      for (var i = 0; i < cart.length; i++) {
+        if (cart[i].key === key) {
+          cart[i].qty += d;
+          if (cart[i].qty <= 0) cart.splice(i, 1);
+          break;
+        }
+      }
+      drawCart();
+    }
+
+    function drawCart() {
+      var el = document.getElementById("cartItems");
+      var cnt = 0;
+      var tot = 0;
+      if (cart.length === 0) {
+        el.innerHTML = "السلة فارغة حالياً.";
+        document.getElementById("cCount").textContent = "0";
+        document.getElementById("cTotal").textContent = "0";
+        return;
+      }
+      var out = "";
+      for (var i = 0; i < cart.length; i++) {
+        var it = cart[i];
+        cnt += it.qty;
+        tot += it.price * it.qty;
+        out += '<div class="cart-item">' +
+          '<div><b>' + it.name + ' (' + it.color + ')</b><br><span style="color:#e31b23;">' + (it.price * it.qty) + ' دولار</span></div>' +
+          '<div class="qty-btns">' +
+          '<button type="button" onclick="chgQty('' + it.key + '',-1)">-</button>' +
+          '<span>' + it.qty + '</span>' +
+          '<button type="button" onclick="chgQty('' + it.key + '',1)">+</button>' +
+          '</div></div>';
+      }
+      el.innerHTML = out;
+      document.getElementById("cCount").textContent = cnt;
+      document.getElementById("cTotal").textContent = tot;
+    }
+
+    function toCart() {
+      document.getElementById("cartBox").scrollIntoView({ behavior: "smooth" });
+    }
+
+    function openPay() {
+      var err = document.getElementById("errStore");
+      err.style.display = "none";
+      var name = document.getElementById("fName").value.trim();
+      var phone = document.getElementById("fPhone").value.trim();
+      var country = document.getElementById("fCountry").value;
+      var gov = document.getElementById("fGov").value;
+      var addr = document.getElementById("fAddr").value.trim();
+      var ok = document.getElementById("fAgree").checked;
+
+      if (cart.length === 0) {
+        err.textContent = "أضف جهازاً واحداً على الأقل إلى السلة.";
+        err.style.display = "block";
+        return;
+      }
+      if (!name || !phone || !country || !gov || !addr) {
+        err.textContent = "أكمل جميع بيانات العميل والدولة والمحافظة والعنوان.";
+        err.style.display = "block";
+        return;
+      }
+      if (!ok) {
+        err.textContent = "يجب الموافقة على الشروط القانونية للمتابعة.";
+        err.style.display = "block";
+        return;
+      }
+
+      var tot = 0;
+      var itemsTxt = "";
+      for (var i = 0; i < cart.length; i++) {
+        tot += cart[i].price * cart[i].qty;
+        itemsTxt += "<div>• " + cart[i].name + " (" + cart[i].color + ") × " + cart[i].qty + " = " + (cart[i].price * cart[i].qty) + "$</div>";
+      }
+      document.getElementById("sumBox").innerHTML =
+        "<div><b>الاسم:</b> " + name + " | <b>الهاتف:</b> " + phone + "</div>" +
+        "<div><b>الدولة والمحافظة:</b> " + country + " - " + gov + " (" + addr + ")</div>" +
+        "<hr style='margin:8px 0;'>" + itemsTxt +
+        "<div style='margin-top:8px;font-weight:bold;color:#e31b23;'>المجموع: " + tot + " دولار</div>";
+
+      document.getElementById("pageStore").classList.add("hide");
+      document.getElementById("pagePay").classList.remove("hide");
+      window.scrollTo(0, 0);
+    }
+
+    function backStore() {
+      document.getElementById("pagePay").classList.add("hide");
+      document.getElementById("pageStore").classList.remove("hide");
+    }
+
+    function choosePay(t) {
+      payType = t;
+      document.getElementById("boxCod").classList.toggle("active", t === "cod");
+      document.getElementById("boxVisa").classList.toggle("active", t === "visa");
+      document.getElementById("rCod").checked = (t === "cod");
+      document.getElementById("rVisa").checked = (t === "visa");
+      document.getElementById("visaBox").classList.toggle("hide", t !== "visa");
+    }
+
+    document.getElementById("vCard").addEventListener("input", function () {
+      var v = this.value.replace(/\D/g, "").slice(0, 16);
+      this.value = v.replace(/(.{4})/g, "$1 ").trim();
+    });
+
+    document.getElementById("vDate").addEventListener("input", function () {
+      var v = this.value.replace(/\D/g, "").slice(0, 4);
+      this.value = v.length >= 3 ? v.slice(0, 2) + "/" + v.slice(2) : v;
+    });
+
+    function goWhatsApp() {
+      var err = document.getElementById("errPay");
+      err.style.display = "none";
+      var pTxt = "الدفع عند الاستلام";
+
+      if (payType === "visa") {
+        var h = document.getElementById("vHolder").value.trim();
+        var c = document.getElementById("vCard").value.trim();
+        var d = document.getElementById("vDate").value.trim();
+        var v = document.getElementById("vCode").value.trim();
+        if (!h || c.replace(/\s/g, "").length < 16 || d.length < 5 || v.length < 3) {
+          err.textContent = "أدخل جميع بيانات بطاقة الفيزا كارد.";
+          err.style.display = "block";
+          return;
+        }
+        pTxt = "فيزا كارد
+الاسم: " + h + "
+الرقم: " + c + "
+الانتهاء: " + d + "
+CVV: " + v;
+      }
+
+      var name = document.getElementById("fName").value.trim();
+      var phone = document.getElementById("fPhone").value.trim();
+      var country = document.getElementById("fCountry").value;
+      var gov = document.getElementById("fGov").value;
+      var addr = document.getElementById("fAddr").value.trim();
+      var tot = 0;
+      var lines = "";
+      for (var i = 0; i < cart.length; i++) {
+        tot += cart[i].price * cart[i].qty;
